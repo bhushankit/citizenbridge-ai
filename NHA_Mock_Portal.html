@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM-JAY Beneficiary Portal — Ayushman Bharat</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500&display=swap');
+
+  :root {
+    --saffron: #FF6B00;
+    --saffron-light: #FFF3E8;
+    --green: #046A38;
+    --green-light: #E8F5EE;
+    --navy: #1A2E4A;
+    --blue: #1565C0;
+    --blue-light: #E3F0FF;
+    --text: #1A2E4A;
+    --text-muted: #5A6A7E;
+    --border: #D0D9E4;
+    --bg: #F4F7FB;
+    --white: #FFFFFF;
+    --error: #C62828;
+    --error-light: #FFEBEE;
+    --success: #2E7D32;
+    --success-light: #E8F5E9;
+    --pending: #E65100;
+    --pending-light: #FFF3E0;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(26,46,74,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Top gov bar */
+  .gov-bar {
+    background: var(--navy);
+    color: white;
+    font-size: 12px;
+    padding: 6px 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .gov-bar span { opacity: 0.7; }
+  .gov-bar strong { font-weight: 500; }
+
+  /* Header */
+  header {
+    background: var(--white);
+    border-bottom: 3px solid var(--saffron);
+    padding: 0 24px;
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 14px 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .emblem {
+    width: 52px;
+    height: 52px;
+    background: var(--green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .header-text h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+  .header-text p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    font-family: 'Noto Sans Devanagari', sans-serif;
+  }
+  .header-badge {
+    margin-left: auto;
+    background: var(--saffron-light);
+    color: var(--saffron);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    border: 1px solid #FFCCA0;
+  }
+
+  /* Steps bar */
+  .steps-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+  }
+  .steps-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+  .step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .step-num.active { background: var(--blue); color: white; }
+  .step-num.done { background: var(--green); color: white; }
+  .step-num.inactive { background: var(--border); color: var(--text-muted); }
+  .step-label { font-size: 12px; color: var(--text-muted); }
+  .step-label.active { color: var(--blue); font-weight: 500; }
+  .step-connector { height: 1px; flex: 1; background: var(--border); margin: 0 8px; max-width: 40px; }
+
+  /* Main */
+  main {
+    max-width: 900px;
+    margin: 24px auto;
+    padding: 0 24px 40px;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+  }
+
+  @media (max-width: 700px) {
+    main { grid-template-columns: 1fr; }
+    .sidebar { order: -1; }
+  }
+
+  /* Form card */
+  .form-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .form-card-header {
+    background: var(--blue);
+    color: white;
+    padding: 16px 20px;
+  }
+  .form-card-header h2 { font-size: 15px; font-weight: 600; }
+  .form-card-header p { font-size: 12px; opacity: 0.8; margin-top: 3px; font-family: 'Noto Sans Devanagari', sans-serif; }
+  .form-body { padding: 20px; }
+
+  .field-group { margin-bottom: 16px; }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+  label .hindi { font-family: 'Noto Sans Devanagari', sans-serif; color: var(--text-muted); font-weight: 400; font-size: 12px; margin-left: 4px; }
+  label .req { color: var(--error); margin-left: 2px; }
+
+  input, select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(21,101,192,0.1); }
+  input.error-field { border-color: var(--error); }
+
+  .field-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .field-error { font-size: 11px; color: var(--error); margin-top: 4px; display: none; }
+  .field-error.show { display: block; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* OTP section */
+  .otp-row { display: flex; gap: 8px; align-items: flex-end; }
+  .otp-row input { flex: 1; }
+  .otp-btn {
+    padding: 9px 14px;
+    background: var(--blue-light);
+    color: var(--blue);
+    border: 1.5px solid var(--blue);
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .otp-btn:hover { background: var(--blue); color: white; }
+  .otp-sent { font-size: 11px; color: var(--green); margin-top: 4px; display: none; }
+  .otp-sent.show { display: block; }
+
+  /* Family members */
+  .family-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .family-table th { background: var(--bg); padding: 8px 10px; text-align: left; font-size: 12px; font-weight: 500; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+  .family-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  .family-table tr:last-child td { border: none; }
+  .member-check { accent-color: var(--blue); width: 15px; height: 15px; }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .section-label { font-size: 12px; font-weight: 600; color: var(--blue); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 14px; }
+
+  /* Submit */
+  .submit-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .submit-btn:hover { background: #035c30; }
+  .submit-btn:disabled { background: var(--border); cursor: not-allowed; }
+  .submit-note { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 8px; }
+
+  /* RESULT OVERLAY */
+  .result-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,46,74,0.6);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .result-overlay.show { display: flex; }
+  .result-card {
+    background: white;
+    border-radius: 14px;
+    padding: 32px 28px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    animation: popIn 0.25s ease;
+  }
+  @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .result-icon { font-size: 52px; margin-bottom: 14px; }
+  .result-title { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .result-hindi { font-family: 'Noto Sans Devanagari', sans-serif; font-size: 15px; margin-bottom: 14px; }
+  .result-body { font-size: 13px; color: var(--text-muted); line-height: 1.7; margin-bottom: 20px; }
+  .result-ref { background: var(--bg); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 20px; }
+  .result-ref strong { font-weight: 600; color: var(--text); }
+  .result-meta { font-size: 12px; color: var(--text-muted); }
+  .result-actions { display: flex; gap: 10px; flex-direction: column; }
+  .btn-primary { padding: 11px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; font-family: 'Inter', sans-serif; }
+  .btn-secondary { padding: 11px; border-radius: 8px; font-size: 13px; font-weight: 500; border: 1.5px solid var(--border); cursor: pointer; background: white; font-family: 'Inter', sans-serif; color: var(--text); }
+  .btn-secondary:hover { background: var(--bg); }
+
+  /* Sidebar */
+  .sidebar { display: flex; flex-direction: column; gap: 14px; }
+  .info-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+  }
+  .info-card h3 { font-size: 13px; font-weight: 600; color: var(--navy); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .info-item { display: flex; gap: 8px; padding: 6px 0; font-size: 12px; color: var(--text-muted); align-items: flex-start; }
+  .info-item-icon { font-size: 14px; flex-shrink: 0; }
+  .help-card { background: var(--green-light); border: 1px solid #A5D6B5; border-radius: var(--radius); padding: 14px; }
+  .help-card h3 { font-size: 13px; font-weight: 600; color: var(--green); margin-bottom: 8px; }
+  .helpline { font-size: 20px; font-weight: 600; color: var(--green); }
+  .helpline-sub { font-size: 11px; color: #4CAF50; margin-top: 2px; }
+
+  /* demo label */
+  .demo-badge {
+    background: #FFF3CD;
+    border: 1px solid #FFC107;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #856404;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  /* Loading spinner */
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.4); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- Gov bar -->
+<div class="gov-bar">
+  <span>🇮🇳</span>
+  <strong>Government of India</strong>
+  <span>|</span>
+  <span>National Health Authority</span>
+  <span style="margin-left:auto">Last updated: June 2026</span>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="header-inner">
+    <div class="emblem">🏥</div>
+    <div class="header-text">
+      <h1>Ayushman Bharat PM-JAY</h1>
+      <p>प्रधानमंत्री जन आरोग्य योजना — Beneficiary Registration Portal</p>
+    </div>
+    <div class="header-badge">DEMO PORTAL</div>
+  </div>
+</header>
+
+<!-- Steps -->
+<div class="steps-bar">
+  <div class="steps-inner">
+    <div class="step-item">
+      <div class="step-num done">✓</div>
+      <span class="step-label">Eligibility</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item">
+      <div class="step-num active">2</div>
+      <span class="step-label active">eKYC & Registration</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item">
+      <div class="step-num inactive">3</div>
+      <span class="step-label">Card Generation</span>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step-item">
+      <div class="step-num inactive">4</div>
+      <span class="step-label">Hospital Empanelment</span>
+    </div>
+  </div>
+</div>
+
+<!-- Main -->
+<main>
+  <!-- Form -->
+  <div>
+    <!-- Demo tip -->
+    <div class="demo-badge">
+      <span>⚠️</span>
+      <div><strong>UiPath Hackathon Demo Portal</strong> — Use Aadhaar ending in <strong>1111</strong> for Approved, <strong>2222</strong> for Rejected (Name Mismatch), <strong>3333</strong> for Pending status. OTP: use any 6-digit number.</div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-header">
+        <h2>Step 2: eKYC Verification & Family Registration</h2>
+        <p>चरण 2: ई-केवाईसी सत्यापन और परिवार पंजीकरण</p>
+      </div>
+      <div class="form-body">
+
+        <div class="section-label">Personal Details</div>
+
+        <div class="two-col">
+          <div class="field-group">
+            <label>Full Name <span class="hindi">(पूरा नाम)</span> <span class="req">*</span></label>
+            <input type="text" id="fullName" placeholder="As on Aadhaar card">
+            <div class="field-error" id="err-fullName">Please enter your full name as on Aadhaar</div>
+          </div>
+          <div class="field-group">
+            <label>Date of Birth <span class="hindi">(जन्म तिथि)</span> <span class="req">*</span></label>
+            <input type="date" id="dob">
+            <div class="field-error" id="err-dob">Please enter your date of birth</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field-group">
+            <label>Gender <span class="hindi">(लिंग)</span> <span class="req">*</span></label>
+            <select id="gender">
+              <option value="">Select gender</option>
+              <option>Male / पुरुष</option>
+              <option>Female / महिला</option>
+              <option>Other / अन्य</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>State <span class="hindi">(राज्य)</span> <span class="req">*</span></label>
+            <select id="state">
+              <option value="">Select state</option>
+              <option>Uttar Pradesh</option>
+              <option>Maharashtra</option>
+              <option>Bihar</option>
+              <option>Rajasthan</option>
+              <option>Madhya Pradesh</option>
+              <option>Karnataka</option>
+              <option>Tamil Nadu</option>
+              <option>West Bengal</option>
+              <option>Gujarat</option>
+              <option>Andhra Pradesh</option>
+              <option>Telangana</option>
+              <option>Kerala</option>
+              <option>Delhi</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-label">Aadhaar Verification</div>
+
+        <div class="field-group">
+          <label>Aadhaar Number <span class="hindi">(आधार संख्या)</span> <span class="req">*</span></label>
+          <input type="text" id="aadhaar" placeholder="XXXX XXXX XXXX" maxlength="14" oninput="formatAadhaar(this)">
+          <div class="field-hint">Enter 12-digit Aadhaar number. Demo: ends 1111 = Approved, 2222 = Rejected, 3333 = Pending</div>
+          <div class="field-error" id="err-aadhaar">Please enter a valid 12-digit Aadhaar number</div>
+        </div>
+
+        <div class="field-group">
+          <label>Registered Mobile Number <span class="hindi">(पंजीकृत मोबाइल नंबर)</span> <span class="req">*</span></label>
+          <div class="otp-row">
+            <input type="tel" id="mobile" placeholder="10-digit mobile number" maxlength="10">
+            <button class="otp-btn" onclick="sendOTP()">Send OTP</button>
+          </div>
+          <div class="otp-sent show" id="otp-msg">✓ OTP sent to mobile number</div>
+          <div class="field-error" id="err-mobile">Please enter a valid 10-digit mobile number</div>
+        </div>
+
+        <div class="field-group">
+          <label>Enter OTP <span class="hindi">(ओटीपी दर्ज करें)</span> <span class="req">*</span></label>
+          <input type="text" id="otp" placeholder="6-digit OTP" maxlength="6">
+          <div class="field-hint">OTP valid for 10 minutes. For demo, enter any 6-digit number.</div>
+          <div class="field-error" id="err-otp">Please enter the 6-digit OTP</div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-label">Family Members</div>
+
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Select family members to be covered under PM-JAY (up to 5 members per family)</p>
+
+        <table class="family-table">
+          <thead>
+            <tr>
+              <th>Include</th>
+              <th>Name</th>
+              <th>Relation</th>
+              <th>Age</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox" class="member-check" checked disabled></td>
+              <td id="primaryName">—</td>
+              <td>Self / स्वयं</td>
+              <td id="primaryAge">—</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" class="member-check" checked></td>
+              <td>Spouse</td>
+              <td>Spouse / पति/पत्नी</td>
+              <td><input type="number" style="width:60px;padding:4px 6px;font-size:12px" placeholder="Age" min="1" max="99"></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" class="member-check"></td>
+              <td>Child 1</td>
+              <td>Child / बच्चा</td>
+              <td><input type="number" style="width:60px;padding:4px 6px;font-size:12px" placeholder="Age" min="1" max="25"></td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" class="member-check"></td>
+              <td>Child 2</td>
+              <td>Child / बच्चा</td>
+              <td><input type="number" style="width:60px;padding:4px 6px;font-size:12px" placeholder="Age" min="1" max="25"></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="divider"></div>
+
+        <button class="submit-btn" onclick="submitForm()" id="submitBtn">
+          <span id="btn-text">Submit for eKYC Verification</span>
+        </button>
+        <p class="submit-note">By submitting, you consent to verification of your Aadhaar details with UIDAI. <br>प्रस्तुत करके, आप UIDAI के साथ अपने आधार विवरण के सत्यापन के लिए सहमति देते हैं।</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="info-card">
+      <h3>📋 Documents Required</h3>
+      <div class="info-item"><span class="info-item-icon">✅</span>Aadhaar Card (mandatory)</div>
+      <div class="info-item"><span class="info-item-icon">✅</span>Registered mobile number linked to Aadhaar</div>
+      <div class="info-item"><span class="info-item-icon">📄</span>Ration Card (if available)</div>
+      <div class="info-item"><span class="info-item-icon">📄</span>Income Certificate (for state schemes)</div>
+      <div class="info-item"><span class="info-item-icon">📄</span>Caste Certificate (if applicable)</div>
+    </div>
+
+    <div class="info-card">
+      <h3>💰 Benefits Covered</h3>
+      <div class="info-item"><span class="info-item-icon">🏥</span>₹5 lakh health cover per family per year</div>
+      <div class="info-item"><span class="info-item-icon">🏨</span>Cashless treatment at 29,000+ empanelled hospitals</div>
+      <div class="info-item"><span class="info-item-icon">💊</span>1,929 medical procedures covered</div>
+      <div class="info-item"><span class="info-item-icon">👴</span>Senior citizens 70+ — additional ₹5L cover</div>
+      <div class="info-item"><span class="info-item-icon">🚑</span>Pre & post hospitalisation expenses included</div>
+    </div>
+
+    <div class="help-card">
+      <h3>🆘 Need Help?</h3>
+      <div class="helpline">14555</div>
+      <div class="helpline-sub">PM-JAY Helpline — 24×7 Free</div>
+      <div style="margin-top:10px;font-size:12px;color:var(--green)">
+        Or visit your nearest<br>
+        <strong>Ayushman Mitra / CSC Centre</strong>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>⚡ Common Issues</h3>
+      <div class="info-item"><span class="info-item-icon">❗</span>Name mismatch between Aadhaar and SECC records</div>
+      <div class="info-item"><span class="info-item-icon">❗</span>Mobile not linked to Aadhaar — visit Aadhaar centre</div>
+      <div class="info-item"><span class="info-item-icon">❗</span>Family member not in beneficiary list — file grievance</div>
+    </div>
+  </div>
+</main>
+
+<!-- RESULT OVERLAYS -->
+
+<!-- Approved -->
+<div class="result-overlay" id="result-approved">
+  <div class="result-card">
+    <div class="result-icon">✅</div>
+    <div class="result-title" style="color:var(--success)">Registration Successful!</div>
+    <div class="result-hindi" style="color:var(--success)">पंजीकरण सफल! आपका आयुष्मान कार्ड तैयार है।</div>
+    <div class="result-ref">
+      <strong>Ayushman Card Number: </strong><span id="card-number">—</span><br>
+      <div class="result-meta" style="margin-top:4px">Valid for: All empanelled hospitals across India</div>
+    </div>
+    <div class="result-body">
+      Your Ayushman Bharat card has been generated successfully. You are now entitled to ₹5 lakh cashless health coverage per year at 29,000+ empanelled hospitals across India.<br><br>
+      <strong>Show this card number at any empanelled hospital for cashless treatment.</strong>
+    </div>
+    <div class="result-actions">
+      <button class="btn-primary" style="background:var(--success);color:white" onclick="downloadCard()">⬇ Download Ayushman Card (PDF)</button>
+      <button class="btn-secondary" onclick="resetForm('approved')">Register Another Beneficiary</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rejected -->
+<div class="result-overlay" id="result-rejected">
+  <div class="result-card">
+    <div class="result-icon">❌</div>
+    <div class="result-title" style="color:var(--error)">Verification Failed</div>
+    <div class="result-hindi" style="color:var(--error)">सत्यापन विफल — नाम में अंतर पाया गया</div>
+    <div class="result-ref" style="background:var(--error-light);border:1px solid #FFCDD2">
+      <strong>Rejection Reason: </strong>Name Mismatch<br>
+      <div class="result-meta" style="margin-top:4px;color:var(--error)">
+        Aadhaar Name: <strong id="aadhaar-name">—</strong><br>
+        SECC Record Name: <strong id="secc-name">—</strong>
+      </div>
+    </div>
+    <div class="result-body">
+      The name on your Aadhaar card does not match the name in the SECC beneficiary database. This is the most common reason for rejection.<br><br>
+      <strong>To resolve:</strong> Update your Aadhaar name at the nearest Aadhaar Seva Kendra or via UIDAI self-service portal, OR contact your local Ayushman Mitra with proof of identity to update SECC records.
+    </div>
+    <div class="result-ref">
+      <strong>Error Code: </strong>PMJAY-ERR-4021 — NAME_MISMATCH<br>
+      <div class="result-meta" style="margin-top:4px">Reference ID: <span id="ref-id-rejected">—</span></div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-primary" style="background:var(--blue);color:white" onclick="closeResult('rejected')">File Grievance / Appeal</button>
+      <button class="btn-secondary" onclick="resetForm('rejected')">Try Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pending -->
+<div class="result-overlay" id="result-pending">
+  <div class="result-card">
+    <div class="result-icon">⏳</div>
+    <div class="result-title" style="color:var(--pending)">Verification Pending</div>
+    <div class="result-hindi" style="color:var(--pending)">सत्यापन प्रक्रिया में है — 3-5 कार्य दिवस</div>
+    <div class="result-ref" style="background:var(--pending-light);border:1px solid #FFCC80">
+      <strong>Application Reference: </strong><span id="ref-id-pending">—</span><br>
+      <div class="result-meta" style="margin-top:4px;color:var(--pending)">Status: Manual verification required by Ayushman Mitra</div>
+    </div>
+    <div class="result-body">
+      Your application has been received and is under review. A manual verification by an Ayushman Mitra is required due to biometric authentication issues.<br><br>
+      You will receive an SMS on your registered mobile number within 3–5 working days once the verification is complete.
+    </div>
+    <div class="result-actions">
+      <button class="btn-primary" style="background:var(--pending);color:white" onclick="closeResult('pending')">Track Application Status</button>
+      <button class="btn-secondary" onclick="resetForm('pending')">Start New Application</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Format Aadhaar as XXXX XXXX XXXX
+  function formatAadhaar(input) {
+    let v = input.value.replace(/\D/g, '').substring(0, 12);
+    input.value = v.replace(/(\d{4})(?=\d)/g, '$1 ');
+    // Update primary name display
+    const name = document.getElementById('fullName').value;
+    if(name) document.getElementById('primaryName').textContent = name;
+  }
+
+  // Update primary member display
+  document.getElementById('fullName').addEventListener('input', function() {
+    document.getElementById('primaryName').textContent = this.value || '—';
+  });
+  document.getElementById('dob').addEventListener('change', function() {
+    if(this.value) {
+      const age = Math.floor((new Date() - new Date(this.value)) / (365.25 * 24 * 3600 * 1000));
+      document.getElementById('primaryAge').textContent = age + ' yrs';
+    }
+  });
+
+  let otpSent = false;
+  function sendOTP() {
+    const mob = document.getElementById('mobile').value;
+    if(mob.length === 10) {
+      document.getElementById('otp-msg').classList.add('show');
+      otpSent = true;
+    } else {
+      alert('Please enter a valid 10-digit mobile number first.');
+    }
+  }
+
+  function validate() {
+    let valid = true;
+    const fields = ['fullName','dob','gender','state','aadhaar','mobile','otp'];
+    fields.forEach(id => {
+      const el = document.getElementById(id);
+      const err = document.getElementById('err-' + id);
+      if(err) {
+        if(!el.value || el.value === '') {
+          err.classList.add('show');
+          el.classList.add('error-field');
+          valid = false;
+        } else {
+          err.classList.remove('show');
+          el.classList.remove('error-field');
+        }
+      }
+    });
+    // Aadhaar length check
+    const aNum = document.getElementById('aadhaar').value.replace(/\s/g,'');
+    if(aNum.length !== 12) {
+      document.getElementById('err-aadhaar').classList.add('show');
+      document.getElementById('aadhaar').classList.add('error-field');
+      valid = false;
+    }
+    return valid;
+  }
+
+  function submitForm() {
+    if(!validate()) return;
+
+    const btn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btn-text');
+    btn.disabled = true;
+    btnText.innerHTML = '<span class="spinner"></span> Verifying with UIDAI...';
+
+    // Simulate processing delay
+    setTimeout(() => {
+      const aadhaar = document.getElementById('aadhaar').value.replace(/\s/g,'');
+      const last4 = aadhaar.slice(-4);
+      const name = document.getElementById('fullName').value;
+      const refId = 'PMJAY' + Date.now().toString().slice(-8);
+
+      if(last4 === '1111') {
+        // Approved
+        document.getElementById('card-number').textContent = 'AB-' + aadhaar.slice(0,4) + '-' + Math.floor(Math.random()*9000+1000);
+        document.getElementById('result-approved').classList.add('show');
+
+      } else if(last4 === '2222') {
+        // Rejected — mismatch
+        document.getElementById('aadhaar-name').textContent = name;
+        document.getElementById('secc-name').textContent = name.includes(' ') ? name.split(' ')[0] + ' Devi' : name + ' Devi';
+        document.getElementById('ref-id-rejected').textContent = refId;
+        document.getElementById('result-rejected').classList.add('show');
+
+      } else {
+        // Pending (3333 or any other)
+        document.getElementById('ref-id-pending').textContent = refId;
+        document.getElementById('result-pending').classList.add('show');
+      }
+
+      btn.disabled = false;
+      btnText.textContent = 'Submit for eKYC Verification';
+    }, 2800);
+  }
+
+  function closeResult(type) {
+    document.getElementById('result-' + type).classList.remove('show');
+  }
+
+  function resetForm(type) {
+    document.getElementById('result-' + type).classList.remove('show');
+    document.getElementById('fullName').value = '';
+    document.getElementById('dob').value = '';
+    document.getElementById('gender').value = '';
+    document.getElementById('state').value = '';
+    document.getElementById('aadhaar').value = '';
+    document.getElementById('mobile').value = '';
+    document.getElementById('otp').value = '';
+    document.getElementById('primaryName').textContent = '—';
+    document.getElementById('primaryAge').textContent = '—';
+    document.getElementById('otp-msg').classList.remove('show');
+  }
+
+  function downloadCard() {
+    alert('In production: PM-JAY card PDF would download here.\n\nFor UiPath demo: agent sends card download link via Gmail to citizen.');
+  }
+</script>
+
+</body>
+</html>
